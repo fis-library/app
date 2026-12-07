@@ -1,0 +1,27 @@
+[submodule "g1-authentication"]
+	path = g1-authentication
+	url = https://github.com/fis-library/g1-authentication
+[submodule "g1-catalogue"]
+	path = g1-catalogue
+	url = https://github.com/fis-library/g1-catalogue
+[submodule "g2-buddy-reads"]
+	path = g2-buddy-reads
+	url = https://github.com/fis-library/g2-buddy-reads
+[submodule "g3-stats-progress"]
+	path = g3-stats-progress
+	url = https://github.com/fis-library/g3-stats-progress
+[submodule "g3-notifications"]
+	path = g3-notifications
+	url = https://github.com/fis-library/g3-notifications
+[submodule "g4-reviews"]
+	path = g4-reviews
+	url = https://github.com/fis-library/g4-reviews
+[submodule "g4-recommendations"]
+	path = g4-recommendations
+	url = https://github.com/fis-library/g4-recommendations
+[submodule "g5-library"]
+	path = g5-library
+	url = https://github.com/fis-library/g5-library
+[submodule "frontend"]
+	path = frontend
+	url = https://github.com/fis-library/frontend
