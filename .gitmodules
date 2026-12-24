@@ -25,3 +25,7 @@
 [submodule "frontend"]
 	path = frontend
 	url = https://github.com/fis-library/frontend
+[submodule "gateway"]
+	path = gateway
+	url = https://github.com/fis-library/gateway
+	branch = develop
