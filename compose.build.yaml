@@ -1,0 +1,37 @@
+# Construye los micros desde el código de los submódulos en vez de descargar la imagen.
+# Uso: docker compose -f compose.yaml -f compose.build.yaml up --build
+# Cada grupo descomenta su micro a la vez que en compose.yaml.
+# La imagen se etiqueta como buks/<micro>:local para no pisar la descargada de GHCR.
+
+services:
+  buddy-reads:
+    image: buks/buddy-reads:local
+    build: ./g2-buddy-reads
+
+  # authentication:
+  #   image: buks/authentication:local
+  #   build: ./g1-authentication
+
+  # catalogue:
+  #   image: buks/catalogue:local
+  #   build: ./g1-catalogue
+
+  # stats-progress:
+  #   image: buks/stats-progress:local
+  #   build: ./g3-stats-progress
+
+  # notifications:
+  #   image: buks/notifications:local
+  #   build: ./g3-notifications
+
+  # reviews:
+  #   image: buks/reviews:local
+  #   build: ./g4-reviews
+
+  # recommendations:
+  #   image: buks/recommendations:local
+  #   build: ./g4-recommendations
+
+  # library:
+  #   image: buks/library:local
+  #   build: ./g5-library
