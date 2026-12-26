@@ -1,0 +1,128 @@
+# bUkS completo en local: gateway, MongoDB y los micros.
+# Uso y cómo añadir tu micro: ver README.md.
+name: buks
+
+x-django-env: &django-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-solo-local-no-usar-en-produccion}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-0}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,authentication,catalogue,buddy-reads,stats-progress,notifications,reviews,recommendations,library}
+  JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
+
+services:
+  gateway:
+    image: envoyproxy/envoy:v1.40.2
+    volumes:
+      - ./gateway/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?Falta MONGO_USER en .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Falta MONGO_PASSWORD en .env}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  buddy-reads:
+    image: ghcr.io/fis-library/g2-buddy-reads:${BUDDY_READS_TAG:-main}
+    environment:
+      <<: *django-env
+      MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      MONGODB_DB_NAME: buks_buddy-reads
+      BUDDY_READS_CATALOGUE_URL: http://catalogue:8000/api/v1/catalogue
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Cada grupo descomenta su micro cuando su imagen esté publicada y sea pública,
+  # y añade sus propias variables. El nombre del servicio no se cambia: es el que usa el gateway.
+
+  # authentication:
+  #   image: ghcr.io/fis-library/g1-authentication:${AUTHENTICATION_TAG:-main}
+  #   environment:
+  #     <<: *django-env
+  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+  #     MONGODB_DB_NAME: buks_authentication
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+  # catalogue:
+  #   image: ghcr.io/fis-library/g1-catalogue:${CATALOGUE_TAG:-main}
+  #   environment:
+  #     <<: *django-env
+  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+  #     MONGODB_DB_NAME: buks_catalogue
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+  # stats-progress:
+  #   image: ghcr.io/fis-library/g3-stats-progress:${STATS_PROGRESS_TAG:-main}
+  #   environment:
+  #     <<: *django-env
+  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+  #     MONGODB_DB_NAME: buks_stats-progress
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+  # notifications:
+  #   image: ghcr.io/fis-library/g3-notifications:${NOTIFICATIONS_TAG:-main}
+  #   environment:
+  #     <<: *django-env
+  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+  #     MONGODB_DB_NAME: buks_notifications
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+  # reviews:
+  #   image: ghcr.io/fis-library/g4-reviews:${REVIEWS_TAG:-main}
+  #   environment:
+  #     <<: *django-env
+  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+  #     MONGODB_DB_NAME: buks_reviews
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+  # recommendations:
+  #   image: ghcr.io/fis-library/g4-recommendations:${RECOMMENDATIONS_TAG:-main}
+  #   environment:
+  #     <<: *django-env
+  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+  #     MONGODB_DB_NAME: buks_recommendations
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+  # library (Node: sin las variables DJANGO_*):
+  # library:
+  #   image: ghcr.io/fis-library/g5-library:${LIBRARY_TAG:-main}
+  #   environment:
+  #     JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
+  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+  #     MONGODB_DB_NAME: buks_library
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+volumes:
+  mongo-data:
