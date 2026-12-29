@@ -80,16 +80,18 @@ services:
   #       condition: service_healthy
   #   restart: unless-stopped
 
-  # notifications:
-  #   image: ghcr.io/fis-library/g3-notifications:${NOTIFICATIONS_TAG:-main}
-  #   environment:
-  #     <<: *django-env
-  #     MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
-  #     MONGODB_DB_NAME: buks_notifications
-  #   depends_on:
-  #     mongo:
-  #       condition: service_healthy
-  #   restart: unless-stopped
+  notifications:
+    image: ghcr.io/fis-library/g3-notifications:${NOTIFICATIONS_TAG:-main}
+    environment:
+      <<: *django-env
+      ENV: local
+      JWT_JWKS_URL: http://authentication:8000/api/v1/authentication/.well-known/jwks.json
+      MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      MONGODB_DB_NAME: buks_notifications
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
 
   # reviews:
   #   image: ghcr.io/fis-library/g4-reviews:${REVIEWS_TAG:-main}
