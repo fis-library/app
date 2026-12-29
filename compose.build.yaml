@@ -20,9 +20,9 @@ services:
     image: buks/stats-progress:local
     build: ./g3-stats-progress
 
-  # notifications:
-  #   image: buks/notifications:local
-  #   build: ./g3-notifications
+  notifications:
+    image: buks/notifications:local
+    build: ./g3-notifications
 
   # reviews:
   #   image: buks/reviews:local
