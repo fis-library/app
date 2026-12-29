@@ -16,9 +16,9 @@ services:
   #   image: buks/catalogue:local
   #   build: ./g1-catalogue
 
-  # stats-progress:
-  #   image: buks/stats-progress:local
-  #   build: ./g3-stats-progress
+  stats-progress:
+    image: buks/stats-progress:local
+    build: ./g3-stats-progress
 
   # notifications:
   #   image: buks/notifications:local
