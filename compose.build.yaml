@@ -8,13 +8,13 @@ services:
     image: buks/buddy-reads:local
     build: ./g2-buddy-reads
 
-  # authentication:
-  #   image: buks/authentication:local
-  #   build: ./g1-authentication
+  authentication:
+    image: buks/authentication:local
+    build: ./g1-authentication
 
-  # catalogue:
-  #   image: buks/catalogue:local
-  #   build: ./g1-catalogue
+  catalogue:
+    image: buks/catalogue:local
+    build: ./g1-catalogue
 
   stats-progress:
     image: buks/stats-progress:local
