@@ -28,6 +28,14 @@ Requisitos: Docker con Compose v2.
    docker compose up -d
    ```
 
+4. Cargar los libros iniciales en Catálogo (solo la primera vez):
+
+   ```bash
+   docker compose exec catalogue python manage.py seed_catalogue
+   ```
+
+   Sin este paso el catálogo está vacío. Se puede repetir: solo añade los libros que faltan.
+
 Todo se usa a través del gateway, en `http://localhost:8080/api/v1/<micro>/...`. Por ejemplo: `http://localhost:8080/api/v1/buddy-reads/health`.
 
 | Servicio  | Qué es                                                 | Puerto en tu máquina |
@@ -38,7 +46,7 @@ Todo se usa a través del gateway, en `http://localhost:8080/api/v1/<micro>/...`
 
 Si un micro no está levantado, su ruta devuelve `503` y el resto siguen funcionando.
 
-Para pararlo: `docker compose down`. Con `-v` borra también los datos de MongoDB.
+Para pararlo: `docker compose down`. Con `-v` borra también los datos de MongoDB y la clave con la que Auth firma los tokens en local.
 
 ## Probar tu código sin publicar la imagen
 
